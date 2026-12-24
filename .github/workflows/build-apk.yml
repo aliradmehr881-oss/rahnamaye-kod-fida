@@ -1,7 +1,11 @@
+
 name: Build Fida APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
   build:
@@ -11,9 +15,27 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract ZIP
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract Project
         run: |
-          unzip "*.zip" -d project
+          mkdir -p project
+          unzip -o rahnamaye_kod_fida_source.zip -d project
+
+      - name: Build APK
+        run: |
           cd project
           gradle assembleDebug
 
